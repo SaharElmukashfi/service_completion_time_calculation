@@ -1,8 +1,10 @@
 import json
 
-updated_transaction_payload = '''{
+updated_transaction_payload = '''
+
+{
     "transaction_data": "019b2b11-f878-4e32-9c61-50952daa1d6d",
-    "entity_time_spent": "0",
+    "entity_time_spent": 0,
     "transaction_channel_id": "mobile",
     "entity_id": "c814cf11-56ea-4d22-a5e0-f286dd49de9b",
     "token_info": [
@@ -36,8 +38,8 @@ updated_transaction_payload = '''{
                     "2026-12-02",
                     "2026-12-03"
                 ],
-                "starting_hours": "04:00:00+00",
-                "ending_hours": "12:00:00+00",
+                "starting_hours": "03:30:00+00",
+                "ending_hours": "11:30:00+00",
                 "include_weekends": "true"
             }
         }
@@ -75,6 +77,7 @@ updated_transaction_payload = '''{
         }
     ]
 }
+
 '''
 
 

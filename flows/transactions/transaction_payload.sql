@@ -2,11 +2,11 @@
 -- Returns one JSONB transaction_payload, ready to pass to validate_transaction.  transaction_json_payload  transaction_json_payload
 WITH input AS (
   SELECT
-    '01a230d4-6900-438a-a017-73a2a2a6d6e4'::uuid AS transaction_id
+    '019b2b11-f878-4e32-9c61-50952daa1d6d'::uuid AS transaction_id
 )
 SELECT json_build_object(
   'transaction_data', datalake_transactiondata.id,
-  'entity_time_spent', COALESCE(EXTRACT(EPOCH FROM datalake_transactiondata.entity_time_spent)::double precision::text, 'None'),
+  'entity_time_spent',EXTRACT(EPOCH FROM datalake_transactiondata.entity_time_spent)::double precision,
   'transaction_channel_id', datalake_transactiondata.channel_id,
   'entity_id', datalake_transactiondata.entity_id,
   'token_info', tokens.token_info,
@@ -29,8 +29,8 @@ SELECT json_build_object(
         'start_status', jsonb_build_array('submitted'),
         'completion_time', EXTRACT(EPOCH FROM khadamati_subservice.completion_time)::double precision,
 	    'included_public_holidays', jsonb_build_array('2026-12-02', '2026-12-03'),
-    	'starting_hours', '04:00:00+00',
-    	'ending_hours', '12:00:00+00',	
+    	'starting_hours', '03:30:00+00',
+    	'ending_hours', '11:30:00+00',	
         'include_weekends', 'true'::text
       )
     )
