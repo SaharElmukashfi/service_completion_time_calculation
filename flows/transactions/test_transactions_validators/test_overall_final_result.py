@@ -1,12 +1,15 @@
 import pytest
+
 from transactions import validate_transaction
+
 from ..test_transactions_validators.transaction_data import (
-    payload_override,
-    override_token_info,
-    override_status_names,
     override_fees,
     override_service_info,
+    override_status_names,
+    override_token_info,
+    payload_override,
 )
+
 
 @pytest.mark.parametrize(
         "service_info_override, channel_id, status_info_override,token_override," \

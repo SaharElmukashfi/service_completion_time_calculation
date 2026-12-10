@@ -1,10 +1,16 @@
 """Tests for validate_distinct_fee."""
 
 import pytest
+
+from ..test_transactions_validators.transaction_data import (
+    override_fees,
+    override_status_names,
+    payload_override,
+)
 from ..validators.distinct_fee import validate_distinct_fee
-from ..validators.distinct_status import validate_distinct_status 
-from ..validators.status_order import validate_status_order 
-from ..test_transactions_validators.transaction_data import payload_override, override_fees, override_status_names
+from ..validators.distinct_status import validate_distinct_status
+from ..validators.status_order import validate_status_order
+
 
 @pytest.mark.parametrize(
     "status_info_override, channel_id, expected",
