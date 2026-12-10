@@ -4,32 +4,10 @@ from datetime import datetime, time, timedelta
 from typing import Any, Dict  # noqa: UP035
 
 # Statuses to ignore in entity time calculation
-STATUS_IGNORED = {
-    "created_draft",
-    "created_by_entity",
-    "created_by_external_entity",
-    "inprogress_by_customer",
-}
-
-# Draft statuses
-STATUS_DRAFT = {
-    "created_draft",
-    "created_by_entity",
-    "created_by_external_entity",
-}
-
-# Closure statuses
-CLOSURE_STATUSES = {
-    "closed_rejected",
-    "closed_approved",
-    "cancelled_by_customer",
-}
-
-# Reopened statuses
-REOPENED_STATUSES = {
-    "reopened_customer",
-    "reopened_entity",
-}
+STATUS_IGNORED = {"created_draft", "created_by_entity", "created_by_external_entity", "inprogress_by_customer"}
+STATUS_DRAFT = {"created_draft", "created_by_entity", "created_by_external_entity"}
+CLOSURE_STATUSES = {"closed_rejected", "closed_approved", "cancelled_by_customer"}
+REOPENED_STATUSES = {"reopened_customer", "reopened_entity"}
 
 '''
 - defined_public_holidays
@@ -63,52 +41,54 @@ def _eligible_seconds(
     because one day might be eligible while the next is a holiday or weekend.
     if a day is both a weekend and a holiday, its time is skipped.
     The code does not subtract that time twice.
-    """
+    
+    Count intersections with configured workday windows. if decided to be remove just change as below
+        "workday_start": "00:00:00+00",
+        "workday_end": "23:59:59.999999+00"
+    Overnight shifts belong to the date on which the shift begins.
+
+    All timestamps and working hours are in UTC.
+    
+    """    
+    
     current_time = start_time
     computed_seconds = 0.0
-
+    
+    # print(f"Calculation start: {start_time}, Calculation end: {end_time}")
+    
+    
+    opening, closing = working_hours
     # Whenever the function finds an eligible portion of time, it adds its seconds to this variable
     
     while current_time < end_time:
         calender_day = current_time.date()
-        next_midnight = datetime.combine(
-            calender_day
-            + timedelta(
-                days=1
-            ),  # creates timestamp for midnight at the beginning of the next day.
-            time.min,  # Choose midnight: 00:00:00, the earliest time of day. will be replaced with actual working hours if provided.
-            tzinfo=current_time.tzinfo,
-        )
-        boundary = min(end_time, next_midnight)  
-        # boundary determines where the current portion ends: either at the next midnight or at interval time, whichever comes first.
-
+        workday_start = datetime.combine(calender_day, opening, tzinfo=current_time.tzinfo)
+        workday_end = datetime.combine(calender_day, closing, tzinfo=current_time.tzinfo) 
+     
+     
         is_public_holiday = (
             calender_day.month,
             calender_day.day,
         ) in defined_public_holidays or calender_day.isoformat() in other_public_holidays
+        
         holiday_is_eligible = (
-            not is_public_holiday or calender_day.isoformat() in included_public_holidays
+            not is_public_holiday 
+            or calender_day.isoformat() in included_public_holidays
         )
+        
         if holiday_is_eligible and (
-            include_weekends or calender_day.weekday() not in weekend_days):
-            eligible_start = current_time
-            eligible_end = boundary
-            
-            if working_hours is not None:
-                opening, closing = working_hours
-                eligible_start = max(
-                    eligible_start,
-                    datetime.combine(calender_day, opening, tzinfo=current_time.tzinfo),
-                )
-                eligible_end = min(
-                    eligible_end,
-                    datetime.combine(calender_day, closing, tzinfo=current_time.tzinfo),
-                )
+            include_weekends or calender_day.weekday() not in weekend_days 
+            ):
+            eligible_start = max(current_time, workday_start)
+            eligible_end = min(end_time, workday_end)
 
             if eligible_start < eligible_end:
                 computed_seconds += (eligible_end - eligible_start).total_seconds()
-                
-        current_time = boundary
+
+        
+        # Move to the beginning of the next working day.
+        current_time = workday_start + timedelta(days=1)
+
     return computed_seconds
 
 
@@ -240,6 +220,8 @@ def compute_transaction_metrics(
 
     if start_index is not None and start_index <= end_index:
         duration_statuses = selected_statuses[start_index:]
+        
+            
         total_time = _eligible_seconds(
             start_time=datetime.fromisoformat(duration_statuses[0]["entity_time"]),
             end_time=datetime.fromisoformat(duration_statuses[-1]["entity_time"]),
@@ -282,6 +264,10 @@ def compute_transaction_metrics(
                                      if entity_time_spent is not None
                                      else None),
         
+       "entity_time_spent_hours": (entity_time_spent/3600)
+                                     if entity_time_spent is not None
+                                     else None,
+        
         "inprogress_by_customer_count": inprogress_by_customer_count,
         "has_returned_to_customer": inprogress_by_customer_count > 0,
         "has_reopened": any(
@@ -303,9 +289,9 @@ result = compute_transaction_metrics(updated_transaction_payload)
 
 
 def print_results(result):
-    print("## The compution result is: \n")
+    print("\n The compution result as following: ")
     for name, value in result.items():
         print(f"{name}: {value}")
         
 
-print_results(result)
+# print_results(result)

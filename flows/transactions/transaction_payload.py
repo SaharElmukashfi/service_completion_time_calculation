@@ -38,8 +38,8 @@ updated_transaction_payload = '''
                     "2026-12-02",
                     "2026-12-03"
                 ],
-                "starting_hours": "03:30:00+00",
-                "ending_hours": "11:30:00+00",
+                "workday_start": "03:30:00+00",
+                "workday_end": "11:30:00+00",
                 "include_weekends": "true"
             }
         }
@@ -47,28 +47,38 @@ updated_transaction_payload = '''
     "status_info": [
         {
             "status_id": "019b2b11-f923-4530-957f-b98ab421123c",
-            "received_at": "2025-12-17T06:49:16.688+00",
-            "entity_time": "2025-12-17T06:49:16+00:00",
-            "status_name": "created_draft",
-            "entity_internal_status": "draft",
+            "received_at": "2026-12-17T01:00:00+00",
+            "entity_time": "2026-12-17T01:00:00+00:00",
+            "status_name": "submitted",
+            "entity_internal_status": "submitted",
+            "employee_id": null,
+            "employee_name": null,
+            "fees_aed": 0
+        },
+        {
+            "status_id": "019b2b37-c572-48f0-9eba-5dc16488f21a",
+            "received_at": "2026-12-17T04:30:00.00+00",
+            "entity_time": "2026-12-17T04:30:00.00+00",
+            "status_name": "inprogress_by_customer", 
+            "entity_internal_status": "payment",
             "employee_id": null,
             "employee_name": null,
             "fees_aed": 0
         },
         {
             "status_id": "019b2b37-c572-48f0-9eba-5dc16488f2da",
-            "received_at": "2025-12-17T07:30:33.873+00",
-            "entity_time": "2025-12-17T07:10:38+00:00",
+            "received_at": "2026-12-17T05:30:00.00+00",
+            "entity_time": "2026-12-17T05:30:00.00+00",
             "status_name": "inprogress_by_entity",
-            "entity_internal_status": "In Progress",
+            "entity_internal_status": "inprogress_by_entity",
             "employee_id": null,
             "employee_name": null,
             "fees_aed": 0
         },
         {
             "status_id": "019b2b37-c370-4894-876e-b6ea8a3eea68",
-            "received_at": "2025-12-17T07:30:33.353+00",
-            "entity_time": "2025-12-17T07:10:40+00:00",
+            "received_at": "2026-12-21T12:30:00.00+00",
+            "entity_time": "2026-12-21T12:30:00+00:00",
             "status_name": "closed_approved",
             "entity_internal_status": "Complete",
             "employee_id": "Instant Service Agent",
@@ -83,4 +93,5 @@ updated_transaction_payload = '''
 
 updated_transaction_payload = json.loads(updated_transaction_payload)
 
-print(updated_transaction_payload)
+
+# print(updated_transaction_payload)

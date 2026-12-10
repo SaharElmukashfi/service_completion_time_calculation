@@ -27,15 +27,17 @@ BASE_PAYLOAD = {
                 "end_status": ["closed_approved", "closed_rejected", "cancelled_by_customer"],
                 "include_weekends": "true",  # Calculator expects strings, not booleans.
                 "included_public_holidays": [],
+                "workday_start": "03:30:00+00",
+                "workday_end": "11:30:00+00",
                 "completion_time": 0,
             }
         },
     },
     "status_info": [
-        {"status_name": "submitted", "entity_time": "2026-11-02T09:00:00+04:00"},
-        {"status_name": "inprogress_by_customer", "entity_time": "2026-11-03T09:00:00+04:00"},
-        {"status_name": "inprogress_by_entity", "entity_time": "2026-11-04T09:00:00+04:00"},
-        {"status_name": "closed_approved", "entity_time": "2026-11-09T09:00:00+04:00"},
+        {"status_name": "submitted", "entity_time": "2026-12-17T01:00:00+00"},
+        {"status_name": "inprogress_by_customer", "entity_time": "2026-12-17T04:30:00.00+00"},
+        {"status_name": "inprogress_by_entity", "entity_time": "2026-12-17T05:30:00.00+00"},
+        {"status_name": "closed_approved", "entity_time": "2026-12-21T12:30:00+00:00"},
     ],
 }
 
@@ -44,19 +46,25 @@ BASE_PAYLOAD = {
 # status_names: replace ALL row names (one per row); status_info: replace ALL rows.
 # weekend_days: Monday=0 ... Sunday=6. Omitted fields keep the base values.
 CASES = [
-    {"name": "original"},
+    {"name": "original payload"},
+    
+    
+    {"name": "no working HRS",
+     "config": {"include_weekends": "false", "workday_start": "00:00:00+00","workday_end": "23:59:59.999999+00"}},
+        
+        
     {"name": "Exclude Weekends", 
         "config": {"include_weekends": "false","included_public_holidays": []}},
 
-    {"name": "Exclude Weekends + Monday as holiday", 
-        "config": {"include_weekends": "false", "included_public_holidays": ["2026-11-09"]}},
+    {"name": "Exclude Weekends + holiday", 
+        "config": {"include_weekends": "false", "included_public_holidays": ["2026-12-18"]}},
     
-    {"name": "Include Weekends + Monday as holiday", 
-        "config": {"include_weekends": "true","included_public_holidays": ["2026-11-09"]}},
+    {"name": "Include Weekends +  holiday", 
+        "config": {"include_weekends": "true","included_public_holidays": ["2026-12-18"]}},
         
     {"name": "Exclude Weekends + Holiday on weekend", 
         "config": {"include_weekends": "false", 
-                   "included_public_holidays": ["2026-11-07"]}},
+                   "included_public_holidays": ["2026-12-19"]}},
     
     {"name": "no_inprogress_by_customer", 
         "status_names": ["submitted", "inprogress_by_entity", "inprogress_by_entity", "closed_approved"]},
@@ -143,15 +151,17 @@ def main():
             weekend_days=case.get("weekend_days", (5, 6))
 )
         results.append([
-            case["name"], duration(result["entity_time_spent"]), duration(result["total_time"]),
+            case["name"], 
+            duration(result["entity_time_spent"]),
+            duration(result["total_time"]),
             result["inprogress_by_customer_count"], result["has_returned_to_customer"],
             result["has_reopened"], result["total_calculated_status_count"],
             result["quality_start_status_exists_in_payload"], result["quality_end_status_exists_in_payload"],
         ])
         
-    # print("\nCALCULATION RESULTS (for review)")
-    # print_table(["Case", "Total", "Entity", "Customer count", "Returned", "Reopened", "Status count",
-    #              "transaction has_start", "transaction has_end"], results)
+    print("\nCALCULATION RESULTS (for review)")
+    print_table(["Case", "Entity", "Total", "Customer count", "Returned", "Reopened", "Status count",
+                 "transaction has_start", "transaction has_end"], results)
 
 
 if __name__ == "__main__":
