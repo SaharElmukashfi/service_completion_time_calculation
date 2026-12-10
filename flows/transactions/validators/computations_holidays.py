@@ -31,11 +31,22 @@ REOPENED_STATUSES = {
     "reopened_entity",
 }
 
-# Recurring public holidays as (month, day), independent of the year for the known the holidays that recur every year.
-defined_public_holidays = frozenset()  # Example: frozenset({(1, 1), (12, 2), (12, 3)})
+'''
+- defined_public_holidays
+Public holidays that recur on the same date every year. store each date as (month, day).
+Example: UAE National Day holidays on December 2 and 3.
+add frozenset({(12, 2), (12, 3)})
 
-# Additional non-recurring holiday dates in YYYY-MM-DD format example: {"2026-12-04"}.
-other_public_holidays = []
+- other_public_holidays
+Additional public holidays that apply only in a specific year. store each date as a "YYYY-MM-DD" string.
+Example: In 2026, the National Day holiday was extended through Friday, December 4.
+add ["2026-12-04"] so the extension applies only to 2026.
+
+''' 
+
+defined_public_holidays = frozenset()  
+
+other_public_holidays = []  # Example: ["2026-12-04"]
 
 
 def _eligible_seconds(
@@ -123,8 +134,7 @@ def compute_transaction_metrics(
      - Count of returns to customer
      - Whether transaction was reopened
      - Total number of statuses counted
-
-     when no configured start_time exists they are empty/false.  - Duration is None if a configured start or end status is missing.
+     - Duration is None if a configured start or end status is missing.
 
      Args:
          status_info: List of status records with entity_time and status_name
@@ -133,38 +143,41 @@ def compute_transaction_metrics(
         January 1 and December 2,3 recur every year.
         Additional exclusions may be supplied in public_holidays.
         Dates in included_public_holidays (YYYY-MM-DD) override holiday exclusions, but not excluded weekends.
+        
+        implement the default working hours as 07:30 to 15:30. unless entity request to adjust their service working hours.
 
      Returns:
          Dictionary with computed metrics
 
     """
-    config = payload["service_info"]["service_target_config"]["default"]
-    start_statuses = config["start_status"]
-    end_statuses = config["end_status"]
-    include_weekends = config["include_weekends"] == "true"
+    
+    config = (payload.get("service_info") or {}).get("service_target_config", {}).get("default", {})
+    start_statuses = config.get("start_status", [])
+    end_statuses = config.get("end_status", [])
+    include_weekends = config.get("include_weekends") == "true"
     included_public_holidays = set(config.get("included_public_holidays", []))
 
-    opening = config.get("starting_hours")
-    closing = config.get("ending_hours")
+    opening = config.get("workday_start")
+    closing = config.get("workday_end")
     working_hours = None
 
     if opening is not None or closing is not None:
         if opening is None or closing is None:
-            raise ValueError("Configure both starting_hours and ending_hours")
+            raise ValueError("Configure both workday_start and workday_end this shoudbe validate in the configration phase.")
 
-        start_hour = time.fromisoformat(opening)
-        end_hour = time.fromisoformat(closing)
+        workday_start = time.fromisoformat(opening)
+        workday_end = time.fromisoformat(closing)
         
         if (
-            start_hour.tzinfo is None
-            or end_hour.tzinfo is None
-            or start_hour >= end_hour
+            workday_start.tzinfo is None
+            or workday_end.tzinfo is None
+            or workday_start >= workday_end
         ):
             raise ValueError(
-                "Working hours is null starting_hours grater than ending_hours"
+                "Working hours is null starting_hours grater than ending_hours this shoudbe validate in the configration phase."
             )
 
-        working_hours = (start_hour, end_hour)
+        working_hours = (workday_start, workday_end)
 
     # Sort status records by entity time, then received time.
     status_rows = sorted(
