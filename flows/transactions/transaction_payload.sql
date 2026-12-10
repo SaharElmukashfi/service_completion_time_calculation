@@ -2,7 +2,7 @@
 -- Returns one JSONB transaction_payload, ready to pass to validate_transaction.  transaction_json_payload  transaction_json_payload
 WITH input AS (
   SELECT
-    '0199a3c6-7741-44b2-b04d-7b6159e48472'::uuid AS transaction_id
+    '01a230d4-6900-438a-a017-73a2a2a6d6e4'::uuid AS transaction_id
 )
 SELECT json_build_object(
   'transaction_data', datalake_transactiondata.id,
@@ -20,13 +20,14 @@ SELECT json_build_object(
     'khadamati_has_fees', khadamati_subservice."hasFees"::TEXT,
     'is_automated_cp', khadamati_subservice.is_automated_cp,
     'khadamati_is_automated', khadamati_subservice.is_immediate::TEXT,
-    'completion_time', COALESCE(EXTRACT(EPOCH FROM khadamati_subservice.completion_time)::double precision::text, 'None'),
+	
+    'completion_time', EXTRACT(EPOCH FROM khadamati_subservice.completion_time)::double precision,
     -- TODO: Source this configuration from khadamati_subservice when available.
     'service_target_config', json_build_object(
       'default', json_build_object(
         'end_status', jsonb_build_array('closed_approved', 'closed_rejected', 'cancelled_by_customer'),
         'start_status', jsonb_build_array('submitted'),
-        'completion_time', COALESCE(EXTRACT(EPOCH FROM khadamati_subservice.completion_time)::double precision::text, 'None'),
+        'completion_time', EXTRACT(EPOCH FROM khadamati_subservice.completion_time)::double precision,
 	    'included_public_holidays', jsonb_build_array('2026-12-02', '2026-12-03'),
     	'starting_hours', '04:00:00+00',
     	'ending_hours', '12:00:00+00',	
@@ -46,13 +47,14 @@ CROSS JOIN LATERAL (
     json_agg(
       json_build_object(
         'token', datalake_usertokendata.token_name,
-		        'token_created_at', to_char(
+		 
+		 'token_created_at', to_char(
           datalake_usertokendata."time" AT TIME ZONE 'UTC',
-          'YYYY-MM-DD"T"HH24:MI:SS.US"+00:00"'
-        ), 
+          'YYYY-MM-DD"T"HH24:MI:SS.US"+00:00"' ), 
+		  
         'token_channel_id', datalake_usertokendata.channel_id,
         'token_stage_type', datalake_usertokendata.stage_type,
-		'token_subservice', datalake_usertokendata.sub_service_id,
+		'token_subservice', datalake_usertokendata.sub_service_id
 
       )
       ORDER BY datalake_usertokendata."time", datalake_usertokendata.token_name, datalake_usertokendata.channel_id, datalake_usertokendata.sub_service_id, datalake_usertokendata.stage_type
@@ -66,19 +68,19 @@ CROSS JOIN LATERAL (
     SELECT json_agg(
         json_build_object(
             'status_id', datalake_transactionstatuschangedata.id::text,
-            'received_at', COALESCE(
+            'received_at',
                 to_char(datalake_transactionstatuschangedata.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MSOF'),
-                'None'
-                ),
-            'entity_time', COALESCE(
-                to_char(datalake_transactionstatuschangedata.entity_time AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
-                'None'
-                ),
-            'status_name', COALESCE(datalake_transactionstatuschangedata.status, 'None'),
-            'entity_internal_status', COALESCE(datalake_transactionstatuschangedata.entity_internal_status, 'None'),
-            'employee_id', COALESCE(datalake_transactionstatuschangedata.employee_id::text, 'None'),
-            'employee_name', COALESCE(datalake_transactionstatuschangedata.employee_name::text, 'None'),
+
+
+			'entity_time', 
+			    to_char( datalake_transactionstatuschangedata.entity_time AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"+00:00"'),
+
+            'status_name', datalake_transactionstatuschangedata.status,
+            'entity_internal_status', datalake_transactionstatuschangedata.entity_internal_status,
+            'employee_id', datalake_transactionstatuschangedata.employee_id,
+            'employee_name', datalake_transactionstatuschangedata.employee_name,
             'fees_aed', datalake_transactionstatuschangedata.fees_aed::double precision
+      
             )
             ORDER BY datalake_transactionstatuschangedata.entity_time, datalake_transactionstatuschangedata.received_at, datalake_transactionstatuschangedata.id
             ) AS status_info
