@@ -1,0 +1,75 @@
+{
+    "transaction_data": "01a230d4-6900-438a-a017-73a2a2a6d6e4",
+    "entity_time_spent": "1.266",
+    "transaction_channel_id": "online_services",
+    "entity_id": "cd9fac71-fe06-4dca-b407-3a285cbdd475",
+    "token_info": [
+        {
+            "token": "01a230d4-6b24-4a27-a10f-eb0ebb8dacf8",
+            "token_channel_id": "online_services",
+            "token_subservice": null,
+            "token_stage_type": "application",
+            "token_created_at": "2026-12-01T08:59:17.168801+00:00"
+        }
+    ],
+    "service_info": {
+        "service_id": null,
+        "has_fees_cp": null,
+        "khadamati_has_fees": null,
+        "is_automated_cp": null,
+        "khadamati_is_automated": null,
+        "completion_time": "None",
+        "service_target_config": {
+            "default": {
+                "end_status": [
+                    "closed_approved",
+                    "closed_rejected",
+                    "cancelled_by_customer"
+                ],
+                "start_status": [
+                    "submitted"
+                ],
+                "completion_time": "None",
+                "included_public_holidays": [
+                    "2026-12-02",
+                    "2026-12-03"
+                ],
+                "starting_hours": "04:00:00+00",
+                "ending_hours": "12:00:00+00",
+                "include_weekends": "true"
+            }
+        }
+    },
+    "status_info": [
+        {
+            "fees_aed": 0,
+            "status_id": "01a230d4-699b-4666-aa12-172cd47d4f4e",
+            "entity_time": "2026-12-01T08:59:16+00",
+            "received_at": "2026-12-01T08:59:16.616+00",
+            "status_name": "created_draft",
+            "employee_id": "None",
+            "employee_name": "None",
+            "entity_internal_status": "Draft"
+        },
+        {
+            "fees_aed": 0,
+            "status_id": "01a230d4-c4ae-43fe-81f5-db06f83146f3",
+            "entity_time": "2026-12-01T08:59:39+00",
+            "received_at": "2026-12-01T08:59:39.921+00",
+            "status_name": "submitted",
+            "employee_id": "None",
+            "employee_name": "None",
+            "entity_internal_status": "Completed"
+        },
+        {
+            "fees_aed": 0,
+            "status_id": "01a230d4-c874-4de7-ba84-8b77c106cf39",
+            "entity_time": "2026-12-01T08:59:40+00",
+            "received_at": "2026-12-01T08:59:40.901+00",
+            "status_name": "closed_approved",
+            "employee_id": "None",
+            "employee_name": "None",
+            "entity_internal_status": "Completed"
+        }
+    ]
+}

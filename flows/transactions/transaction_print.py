@@ -9,10 +9,12 @@ from flows.transactions.transaction_payload import updated_transaction_payload
 
 # Run validation first
 print_transaction_result = validate_transaction(updated_transaction_payload)
-# print("transaction_id: ", print_transaction_result['transaction_data'])
+print("transaction_id: ", print_transaction_result['transaction_data'])
+
+# print("result: ", print_transaction_result )
 
 # computations
-# print(print_transaction_result['computations'])
+print(print_transaction_result['computations'])
 
 # print(print_transaction_result['computations']['entity_time_spent'])
 # print("entity_time_spent:", timedelta(seconds=print_transaction_result['computations']['entity_time_spent']))
@@ -22,15 +24,15 @@ print_transaction_result = validate_transaction(updated_transaction_payload)
 
 # print("token: ",updated_transaction_payload['token_info'])
 
-print("transaction service:", repr(updated_transaction_payload["service_info"].get("service_id")))
-print("token service: ", repr(updated_transaction_payload["token_info"][0].get("token_subservice")))
+# print("transaction service:", repr(updated_transaction_payload["service_info"].get("service_id")))
+# print("token service: ", repr(updated_transaction_payload["token_info"][0].get("token_subservice")))
 
-# print("transaction_id: ", print_transaction_result['transaction_data'])
-print("\nsubservice_match:", print_transaction_result['quality']['subservice_match'] , "\n")
+# # print("transaction_id: ", print_transaction_result['transaction_data'])
+# print("\nsubservice_match:", print_transaction_result['quality']['subservice_match'] , "\n")
 
 
-print("token_existence:", print_transaction_result['quality']['token_existence'])
-print("service_existence:", print_transaction_result['quality']['service_info_provided'], "\n")
+# print("token_existence:", print_transaction_result['quality']['token_existence'])
+# print("service_existence:", print_transaction_result['quality']['service_info_provided'], "\n")
 
 
 
